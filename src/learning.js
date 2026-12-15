@@ -13,7 +13,9 @@ export function lessonTokens(text,chars,blockSize) {
   text=text.trim(); // Dataset parsing strips document-edge whitespace too.
   const bos=chars.length,letters=[...text],preview=letters.slice(0,Math.max(32,blockSize+1)),omitted=letters.length-preview.length;
   const tokens=letters.length?[{label:'BOS',id:bos},...preview.map(label=>({label,id:chars.indexOf(label)})),...(!omitted?[{label:'BOS',id:bos}]:[])]:[];
-  return {tokens,omitted,invalid:letters.some(c=>!chars.includes(c)),pairs:letters.length?Math.min(blockSize,letters.length+1):0,truncated:letters.length+1>blockSize};
+  const unknowns=[];
+  for(let i=0;i<letters.length&&unknowns.length<5;i++)if(!chars.includes(letters[i]))unknowns.push({label:letters[i],position:i+1,codePoint:`U+${letters[i].codePointAt(0).toString(16).toUpperCase().padStart(4,'0')}`});
+  return {tokens,omitted,unknowns,invalid:unknowns.length>0,pairs:letters.length?Math.min(blockSize,letters.length+1):0,truncated:letters.length+1>blockSize};
 }
 
 export function chartDomain(history) {
