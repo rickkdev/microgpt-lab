@@ -44,6 +44,7 @@ function App(){
     const w=new Worker(new URL('./worker.js',import.meta.url),{type:'module'});worker.current=w;
     w.onmessage=({data:d})=>{
       if(d.type==='ready'||d.type==='trained'){
+        if(d.type==='ready'&&d.dataset){setDataset(d.dataset);setCustom(d.text);}
         setSummary(d.summary);setHistory(d.summary.history);setBusy(false);setRunning(false);setError('');
         if(d.type==='ready'){setConfig(d.summary.config);setInspection(null);setSamples([]);setTrace([]);setPrefix('');setElapsed(0);setCompleted(0);w.postMessage({type:'generate',options:{count:12,prefix:'',temperature:generationRef.current.temperature}});}
         if(d.type==='trained'){setNotice(`Completed ${d.completed} real training ${d.completed===1?'step':'steps'} in ${d.elapsed.toFixed(1)}s on your CPU.`);w.postMessage({type:'generate',options:{count:12,...generationRef.current}});}
@@ -74,7 +75,7 @@ function App(){
   const inspect=(text=inspectPrefix,temp=temperature)=>{setError('');send('inspect',{prefix:text,temperature:temp});};
   useEffect(()=>{if(page==='transformer'&&summary&&!locked){const valid=[...inspectPrefix].every(c=>summary.chars.includes(c))&&[...inspectPrefix].length<summary.config.blockSize;if(valid)inspect();}},[page,summary?.step]);
   const last=history.at(-1),avg=history.length?history.slice(-20).reduce((s,p)=>s+p.loss,0)/Math.min(20,history.length):null;
-  const stats=[['Parameters',fmt(summary?.numParams||4192),'Small enough to understand'],['Training documents',fmt(summary?.numDocs||32033),dataset==='names'?'A name is one document':'One line, one document'],['Context window',`${summary?.config.blockSize||16} tokens`,'One character per token'],['Compute','Your CPU','No GPU · 0 GB VRAM required']];
+  const stats=[['Parameters',fmt(summary?.numParams||4192),'Small enough to understand'],['Training documents',fmt(summary?.numDocs||32033),'One line, one document'],['Context window',`${summary?.config.blockSize||16} tokens`,'One character per token'],['Compute','Your CPU','No GPU · 0 GB VRAM required']];
   return <TooltipProvider><div className="app-shell"><a className="skip-link" href="#main">Skip to content</a>
     <aside className="sidebar"><a href="#" className="brand" onClick={e=>{e.preventDefault();navigate('train');}}><span className="brand-icon"><Command size={21}/></span><span>microgpt<span className="brand-lab">lab</span></span></a>
       <div className="workspace-label">THE LEARNING WORKSPACE</div><nav aria-label="Main navigation">{navItems.map(([id,label,IconComponent],i)=><button className={`nav-item ${page===id?'active':''}`} key={id} onClick={()=>navigate(id)}><Icon as={IconComponent}/><span>{label}</span>{page===id&&<span className="nav-indicator"/>}</button>)}</nav>

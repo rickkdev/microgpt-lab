@@ -10,6 +10,8 @@ test('busy commands cannot unlock training or replace the model, and pause still
   const send=data=>self.onmessage({data});
   const initial=new MicroGPT('anna',{nEmbd:8,nHead:2,blockSize:8});
   await send({type:'load',checkpoint:initial.export()});
+  assert.equal(messages[0].dataset,'custom');
+  assert.equal(messages[0].text,'anna');
   const run=send({type:'train',steps:5,learningRate:.01});
   await send({type:'inspect',prefix:'a',temperature:.2});
   const replacement=initial.export();replacement.step=40;

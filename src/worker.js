@@ -14,7 +14,7 @@ self.onmessage = async ({data}) => {
       if(data.dataset==='names') text=await fetch('/names.txt').then(r=>r.text());
       model=new MicroGPT(text,data.config);send('ready',{summary:model.summary()});
     } else if(type==='load') {
-      model=MicroGPT.load(data.checkpoint);send('ready',{summary:model.summary()});
+      model=MicroGPT.load(data.checkpoint);send('ready',{summary:model.summary(),dataset:'custom',text:model.docs.join('\n')});
     } else if(type==='train') {
       if(!model)throw new Error('Load a model first.');
       training=true;cancel=false;const start=performance.now();let completed=0;
