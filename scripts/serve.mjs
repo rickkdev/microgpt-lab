@@ -6,6 +6,7 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
 http.createServer((req,res)=>{
   let pathname;
   try{pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);}catch{res.writeHead(400).end();return;}
+  if(pathname.includes('\0')){res.writeHead(400).end();return;}
   let file=path.resolve(root,`.${pathname}`);
   if(file!==root&&!file.startsWith(root+path.sep)){res.writeHead(403).end();return;}
   if(pathname==='/')file=path.join(root,'index.html');
