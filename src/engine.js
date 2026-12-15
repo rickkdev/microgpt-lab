@@ -147,8 +147,9 @@ export class MicroGPT {
       const mh = this.m[i] / (1 - .85 ** this.step), vh = this.v[i] / (1 - .99 ** this.step);
       p.data -= lr * mh / (Math.sqrt(vh) + 1e-8);
     });
-    const point = {step:this.step,loss:loss.data,lr,gradNorm:Math.sqrt(gradSq),doc};
+    const point = {step:this.step,loss:loss.data,lr,gradNorm:Math.sqrt(gradSq),doc:[...doc].slice(0,n).join('')};
     this.history.push(point);
+    if(this.history.length>3000)this.history.shift();
     return point;
   }
   inspect(prefix = '', temperature = 1) {
@@ -197,7 +198,7 @@ export class MicroGPT {
     }
     if(!Number.isInteger(saved.step)||saved.step<0||saved.step>1000000) throw new Error('Invalid checkpoint step.');
     for(const key of ['m','v']) if(!Array.isArray(saved[key])||saved[key].length!==model.params.length||saved[key].some(x=>!Number.isFinite(x)||(key==='v'&&x<0))) throw new Error('Invalid optimizer state.');
-    model.docs=saved.docs; model.step=saved.step; model.history=(saved.history||[]).filter(p=>Number.isFinite(p.loss)&&Number.isInteger(p.step));
+    model.docs=saved.docs; model.step=saved.step; model.history=(saved.history||[]).filter(p=>Number.isFinite(p.loss)&&Number.isInteger(p.step)).slice(-3000).map(p=>({...p,doc:[...String(p.doc||'')].slice(0,model.config.blockSize).join('')}));
     model.m=Float64Array.from(saved.m); model.v=Float64Array.from(saved.v); model.rng.state=saved.rng>>>0||42;
     return model;
   }

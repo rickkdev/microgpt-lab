@@ -59,3 +59,18 @@ test('bundled starter is trained, finite and can generate from a prefix',()=>{
   assert.ok(saved.provenance.seconds>0);assert.equal(saved.provenance.device,'CPU');
   assert.ok(model.generate({prefix:'el'}).samples.every(s=>s.startsWith('el')));
 });
+test('long-document checkpoints remain importable and retain exact training state',()=>{
+  const model=new MicroGPT('anna'.repeat(120000),small);
+  for(let i=0;i<30;i++)model.trainStep();
+  const json=JSON.stringify(model.export());
+  assert.ok(Buffer.byteLength(json)<12e6);
+  assert.ok(model.history.every(p=>p.doc.length<=small.blockSize));
+  const loaded=MicroGPT.load(JSON.parse(json));
+  close(loaded.trainStep().loss,model.trainStep().loss);
+  assert.deepEqual(loaded.export(),model.export());
+  const legacy=model.export();legacy.history=Array.from({length:3100},()=>({...legacy.history[0],doc:'anna'.repeat(100)}));
+  const bounded=MicroGPT.load(legacy);
+  assert.equal(bounded.history.length,3000);
+  bounded.trainStep();assert.equal(bounded.history.length,3000);
+  assert.ok(bounded.history.every(p=>p.doc.length<=small.blockSize));
+});
