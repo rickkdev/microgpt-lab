@@ -34,6 +34,12 @@ export class Value {
         for (const child of node.children) if (!seen.has(child)) stack.push([child, false]);
       }
     }
+    // Clear the whole reachable graph before seeding a new backward pass.
+    // Training tapes contain new values, but their parameter children persist.
+    for (const node of nodes) {
+      node.grad = 0;
+      for (const child of node.children) child.grad = 0;
+    }
     this.grad = 1;
     for (let i = nodes.length - 1; i >= 0; i--) {
       const node = nodes[i];

@@ -24,5 +24,13 @@ test('busy commands cannot unlock training or replace the model, and pause still
   const next=send({type:'train',steps:20,learningRate:.01});
   await send({type:'pause'});await next;
   assert.equal(messages.filter(m=>m.type==='trained').at(-1).completed,1);
+  await send({type:'reset',dataset:'custom',text:'   \n',config:initial.config});
+  assert.equal(messages.at(-1).request,'reset');
+  await send({type:'export'});
+  assert.equal(messages.at(-1).checkpoint.step,6);
+  assert.deepEqual(messages.at(-1).checkpoint.docs,['anna']);
+  await send({type:'generate',options:{prefix:'a',temperature:.2,count:2}});
+  assert.deepEqual(messages.at(-1).settings,{prefix:'a',temperature:.2});
+  assert.equal(messages.at(-1).samples.length,2);
   delete globalThis.self;delete globalThis.postMessage;
 });
