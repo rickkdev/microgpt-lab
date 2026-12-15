@@ -36,7 +36,7 @@ function LossChart({history}){
     {smooth.length>0&&<circle className="chart-end" cx={x(smooth.at(-1).step)} cy={y(smooth.at(-1).avg)} r="4"/>}
     {!smooth.length&&<text x={width/2} y={height/2} textAnchor="middle">No training yet. Take the first step.</text>}
     {active&&<><line className="hover-line" x1={x(active.step)} x2={x(active.step)} y1={top} y2={height-bottom}/><circle className="chart-end" cx={x(active.step)} cy={y(active.avg)} r="4"/><rect className="tooltip-bg" x={tooltipX} y="14" width={tooltipWidth} height="28" rx="4"/><text className="tooltip-text" x={tooltipX+7} y="32">Step {active.step} · {active.avg.toFixed(3)}</text></>}
-  </svg><div className="chart-caption"><span><i/>Training loss <span className="muted">· 20-step moving average</span></span><span>Tap to inspect · Step →</span></div></div>;
+  </svg><p className="chart-selection" role="status" aria-live="polite" aria-atomic="true">{active?`Selected step ${active.step}, training loss ${active.avg.toFixed(3)}.`:'No loss point selected.'}</p><div className="chart-caption"><span><i/>Training loss <span className="muted">· 20-step moving average</span></span><span>Tap to inspect · Step →</span></div></div>;
 }
 function App(){
   const [page,setPage]=useState('train'),[summary,setSummary]=useState(null),[history,setHistory]=useState([]),[running,setRunning]=useState(false),[busy,setBusy]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState(''),[samples,setSamples]=useState([]),[trace,setTrace]=useState([]),[inspection,setInspection]=useState(null);
