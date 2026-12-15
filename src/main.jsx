@@ -53,7 +53,7 @@ function App(){
       if(d.type==='training')setRunning(d.running);
       if(d.type==='samples'){setSamples(d.samples);setTrace(d.trace);setSampling(false);}
       if(d.type==='inspection')setInspection(d.inspection);
-      if(d.type==='error'){setError(d.message);setRunning(false);setBusy(false);setSampling(false);}
+      if(d.type==='error'){setError(d.message);setRunning(Boolean(d.running));setBusy(false);setSampling(false);}
       if(d.type==='checkpoint'){
         const url=URL.createObjectURL(new Blob([JSON.stringify(d.checkpoint)],{type:'application/json'}));
         const a=document.createElement('a');a.href=url;a.download=`microgpt-step-${d.checkpoint.step}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);setNotice('Checkpoint downloaded with weights, vocabulary, dataset, and optimizer state.');

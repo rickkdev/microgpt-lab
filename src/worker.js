@@ -3,9 +3,9 @@ let model, training = false, cancel = false;
 const send = (type,data={}) => postMessage({type,...data});
 self.onmessage = async ({data}) => {
   const {type} = data;
+  if(type==='pause'){cancel=true;return;}
+  if(training){send('error',{message:'Pause training before changing the model.',running:true});return;}
   try {
-    if(type==='pause'){cancel=true;return;}
-    if(training) throw new Error('Pause training before changing the model.');
     if(type==='init') {
       const saved=await fetch('/starter.json').then(r=>{if(!r.ok)throw new Error('Starter checkpoint could not be loaded.');return r.json();});
       model=MicroGPT.load(saved);send('ready',{summary:model.summary()});
