@@ -44,7 +44,7 @@ function App(){
     const w=new Worker(new URL('./worker.js',import.meta.url),{type:'module'});worker.current=w;
     w.onmessage=({data:d})=>{
       if(d.type==='ready'||d.type==='trained'){
-        if(d.type==='ready'&&d.dataset){setDataset(d.dataset);setCustom(d.text);}
+        if(d.type==='ready'&&d.dataset){setDataset(d.dataset);setCustom(d.text);setNotice(`Checkpoint imported at step ${fmt(d.summary.step)}. Its dataset and optimizer state are restored.`);}
         setSummary(d.summary);setHistory(d.summary.history);setBusy(false);setRunning(false);setError('');
         if(d.type==='ready'){setConfig(d.summary.config);setInspection(null);setSamples([]);setTrace([]);setPrefix('');setElapsed(0);setCompleted(0);w.postMessage({type:'generate',options:{count:12,prefix:'',temperature:generationRef.current.temperature}});}
         if(d.type==='trained'){setNotice(`Completed ${d.completed} real training ${d.completed===1?'step':'steps'} in ${d.elapsed.toFixed(1)}s on your CPU.`);w.postMessage({type:'generate',options:{count:12,...generationRef.current}});}
