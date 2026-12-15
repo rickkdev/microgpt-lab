@@ -37,15 +37,16 @@ function LossChart({history}){
 function App(){
   const [page,setPage]=useState('train'),[summary,setSummary]=useState(null),[history,setHistory]=useState([]),[running,setRunning]=useState(false),[busy,setBusy]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState(''),[samples,setSamples]=useState([]),[trace,setTrace]=useState([]),[inspection,setInspection]=useState(null);
   const [prefix,setPrefix]=useState(''),[temperature,setTemperature]=useState(.7),[inspectPrefix,setInspectPrefix]=useState('emma'),[elapsed,setElapsed]=useState(0),[completed,setCompleted]=useState(0),[steps,setSteps]=useState(100),[learningRate,setLearningRate]=useState(.01),[dataset,setDataset]=useState('names'),[custom,setCustom]=useState('luna\nstella\nsol\nnova\nlyra\nvega\nceleste\ncosmo\norion\nleo\nsirius\nastro'),[config,setConfig]=useState(DEFAULT_CONFIG),[advanced,setAdvanced]=useState(false),[isStarter,setIsStarter]=useState(true),[sampling,setSampling]=useState(false);
-  const worker=useRef(null),importRef=useRef(null),initialRef=useRef(true);
+  const worker=useRef(null),importRef=useRef(null),initialRef=useRef(true),generationRef=useRef({prefix:'',temperature:.7});
+  generationRef.current={prefix,temperature};
   const send=(type,data={})=>worker.current?.postMessage({type,...data});
   useEffect(()=>{
     const w=new Worker(new URL('./worker.js',import.meta.url),{type:'module'});worker.current=w;
     w.onmessage=({data:d})=>{
       if(d.type==='ready'||d.type==='trained'){
         setSummary(d.summary);setConfig(d.summary.config);setHistory(d.summary.history);setBusy(false);setRunning(false);setError('');
-        if(d.type==='ready'){setInspection(null);setSamples([]);setTrace([]);setPrefix('');setElapsed(0);setCompleted(0);w.postMessage({type:'generate',options:{count:12,temperature:.7}});}
-        if(d.type==='trained'){setNotice(`Completed ${d.completed} real training ${d.completed===1?'step':'steps'} in ${d.elapsed.toFixed(1)}s on your CPU.`);w.postMessage({type:'generate',options:{count:12,temperature:.7}});}
+        if(d.type==='ready'){setInspection(null);setSamples([]);setTrace([]);setPrefix('');setElapsed(0);setCompleted(0);w.postMessage({type:'generate',options:{count:12,prefix:'',temperature:generationRef.current.temperature}});}
+        if(d.type==='trained'){setNotice(`Completed ${d.completed} real training ${d.completed===1?'step':'steps'} in ${d.elapsed.toFixed(1)}s on your CPU.`);w.postMessage({type:'generate',options:{count:12,...generationRef.current}});}
         if(initialRef.current){initialRef.current=false;setNotice('A real 1,000-step checkpoint is loaded. Generate now, keep training, or reset to start from scratch.');}
       }
       if(d.type==='progress'){setHistory(h=>[...h,d.point].slice(-3000));setElapsed(d.elapsed);setCompleted(d.completed);}
