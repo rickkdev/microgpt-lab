@@ -1,0 +1,38 @@
+export function formatScalar(n) {
+  if(n!==0&&Math.abs(n)<.00001)return n.toExponential(3);
+  return String(Number(n.toFixed(5)));
+}
+
+export function sampleText(summary) {
+  const chars=summary?.chars||[...'abcdefghijklmnopqrstuvwxyz'];
+  if([...'emma'].every(c=>chars.includes(c)))return 'emma';
+  return [...(summary?.preview?.[0]||chars[0]||'')].slice(0,Math.min(12,(summary?.config.blockSize||16)-1)).join('');
+}
+
+export function lessonTokens(text,chars,blockSize) {
+  const bos=chars.length;
+  const tokens=text?[{label:'BOS',id:bos},...[...text].map(label=>({label,id:chars.indexOf(label)})),{label:'BOS',id:bos}]:[];
+  return {tokens,invalid:tokens.some(t=>t.id<0),pairs:Math.min(blockSize,Math.max(0,tokens.length-1)),truncated:tokens.length-1>blockSize};
+}
+
+export function chartDomain(history) {
+  const last=history.at(-1)?.step||1;
+  const min=history.length>1?history[0].step:Math.max(0,last-1);
+  const max=Math.max(min+1,last);
+  return {min,max,ticks:[...new Set([0,.25,.5,.75,1].map(t=>Math.round(min+t*(max-min))))]};
+}
+
+export function nearestLossPoint(points,step) {
+  return points.reduce((best,p)=>!best||Math.abs(p.step-step)<Math.abs(best.step-step)?p:best,null);
+}
+
+export function clipPrefix(text,limit) {
+  const chars=[...text];
+  return {text:chars.slice(0,limit).join(''),hint:chars.length>limit?`Prefix clipped to ${limit} characters to fit the context window.`:''};
+}
+
+export function prefixIssue(text,summary,limit) {
+  if([...text].length>limit)return `Use at most ${limit} prefix characters.`;
+  const unknown=[...new Set([...text].filter(c=>!summary?.chars.includes(c)))];
+  return unknown.length?`Not in this model’s vocabulary: ${unknown.map(c=>`“${c}”`).join(', ')}. Use known characters or reset with another dataset.`:'';
+}

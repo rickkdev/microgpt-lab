@@ -9,6 +9,9 @@ test('autograd adds all paths for a shared value and applies ReLU',()=>{
   loss.backward();close(loss.data,4);close(a.grad,-12);close(b.grad,8);close(c.grad,4);
   const x=new Value(3);x.mul(x).add(x).backward();close(x.grad,7);
   const neg=new Value(-2);neg.relu().pow(2).backward();close(neg.grad,0);
+  loss.backward();close(a.grad,-12);close(b.grad,8);close(c.grad,4);
+  const shared=new Value(3),twice=shared.mul(shared).add(shared);
+  twice.backward();twice.backward();close(shared.grad,7);
 });
 test('softmax is normalized and numerically stable',()=>{
   const ps=softmax([1000,1001,999]);close(ps.reduce((s,p)=>s+p,0),1);assert.ok(ps.every(Number.isFinite));assert.ok(ps[1]>ps[0]);
