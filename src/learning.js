@@ -10,6 +10,7 @@ export function sampleText(summary) {
 }
 
 export function lessonTokens(text,chars,blockSize) {
+  text=text.trim(); // Dataset parsing strips document-edge whitespace too.
   const bos=chars.length,letters=[...text],preview=letters.slice(0,Math.max(32,blockSize+1)),omitted=letters.length-preview.length;
   const tokens=letters.length?[{label:'BOS',id:bos},...preview.map(label=>({label,id:chars.indexOf(label)})),...(!omitted?[{label:'BOS',id:bos}]:[])]:[];
   return {tokens,omitted,invalid:letters.some(c=>!chars.includes(c)),pairs:letters.length?Math.min(blockSize,letters.length+1):0,truncated:letters.length+1>blockSize};

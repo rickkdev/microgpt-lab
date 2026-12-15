@@ -12,6 +12,8 @@ test('chart domain follows retained steps and uses unique integer ticks',()=>{
 });
 test('tokenizer distinguishes excluded empty/unknown documents and context truncation',()=>{
   assert.deepEqual(lessonTokens('',[...'ab'],16).tokens,[]);
+  assert.deepEqual(lessonTokens(' ab ',[...'ab'],16),lessonTokens('ab',[...'ab'],16));
+  assert.deepEqual(lessonTokens(' \t ',[...'ab '],16).tokens,[]);
   const short=lessonTokens('aba',[...'ab'],16);
   assert.deepEqual(short.tokens.map(t=>t.id),[2,0,1,0,2]);
   assert.equal(short.pairs,4);assert.equal(short.truncated,false);
