@@ -18,6 +18,10 @@ test('tokenizer distinguishes excluded empty/unknown documents and context trunc
   assert.equal(lessonTokens('ax',[...'ab'],16).invalid,true);
   const long=lessonTokens('a'.repeat(16),[...'ab'],16);
   assert.equal(long.pairs,16);assert.equal(long.truncated,true);
+  const pasted=lessonTokens('a'.repeat(100000),[...'ab'],16);
+  assert.equal(pasted.tokens.length,33);assert.equal(pasted.omitted,99968);
+  assert.equal(pasted.tokens.at(-1).label,'a');assert.equal(pasted.pairs,16);
+  assert.equal(lessonTokens('a'.repeat(100000)+'?',[...'ab'],16).invalid,true);
 });
 test('samples respect new vocabularies and prefix clipping counts characters, not UTF-16 units',()=>{
   const summary={chars:[...'ab'],preview:['bab'],config:{blockSize:8}};

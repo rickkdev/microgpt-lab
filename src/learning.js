@@ -10,9 +10,9 @@ export function sampleText(summary) {
 }
 
 export function lessonTokens(text,chars,blockSize) {
-  const bos=chars.length;
-  const tokens=text?[{label:'BOS',id:bos},...[...text].map(label=>({label,id:chars.indexOf(label)})),{label:'BOS',id:bos}]:[];
-  return {tokens,invalid:tokens.some(t=>t.id<0),pairs:Math.min(blockSize,Math.max(0,tokens.length-1)),truncated:tokens.length-1>blockSize};
+  const bos=chars.length,letters=[...text],preview=letters.slice(0,Math.max(32,blockSize+1)),omitted=letters.length-preview.length;
+  const tokens=letters.length?[{label:'BOS',id:bos},...preview.map(label=>({label,id:chars.indexOf(label)})),...(!omitted?[{label:'BOS',id:bos}]:[])]:[];
+  return {tokens,omitted,invalid:letters.some(c=>!chars.includes(c)),pairs:letters.length?Math.min(blockSize,letters.length+1):0,truncated:letters.length+1>blockSize};
 }
 
 export function chartDomain(history) {
