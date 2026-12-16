@@ -1,6 +1,6 @@
 # MicroGPT Lab
 
-A standalone, interactive companion to [Andrej Karpathy’s MicroGPT](https://karpathy.github.io/2026/02/12/microgpt/). Train a real tiny GPT, explore its tokenizer and attention, run backpropagation on a small graph, and follow token-by-token generation.
+A reading-first explanation of [Andrej Karpathy’s MicroGPT](https://karpathy.github.io/2026/02/12/microgpt/), with working examples. The introduction explains next-token prediction, attention, gradients, and sampling before the interactive chapters. Those chapters use a real tiny GPT: tokenization, attention inspection, a small backpropagation graph, CPU training, and token-by-token generation.
 
 ## Run
 
@@ -51,8 +51,8 @@ This intentionally overwrites `public/starter.json` with a new checkpoint. The t
 | --- | --- |
 | `src/engine.js` | Scalar autodiff and real GPT |
 | `src/worker.js` | Background training/inference protocol |
-| `src/main.jsx` | Six learning views and controls |
-| `src/styles.css` | Responsive workbench layout and semantic design tokens |
+| `src/main.jsx` | Introduction and six explanatory chapters with working examples |
+| `src/styles.css` | Responsive editorial layout and semantic design tokens |
 | `src/engine.test.js` | Numerical gradients, attention, training, checkpoint tests |
 | `scripts/serve.mjs` | Dependency-free production HTTP server |
 | `scripts/train.mjs` | Reproducible starter training |
